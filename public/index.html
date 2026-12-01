@@ -18,9 +18,7 @@
 <textarea id="question" placeholder="Prenez une photo, importez une image ou saisissez directement l'énoncé…"></textarea>
 <p class="muted">Conseil : photographiez la page bien à plat, avec une bonne lumière. Vérifiez les nombres, signes et formules après l'OCR.</p>
 <button id="send">Rechercher et proposer une explication</button><div id="status" class="status" role="status"></div></section>
-<section id="result" class="card" hidden><h2>Réponse</h2><pre id="answer"></pre><h3>Sources retrouvées</h3><div id="sources"></div></section></main>
-
-<section class="card" id="physique-resultante">
+<section id="result" class="card" hidden><h2>Réponse</h2><pre id="answer"></pre><h3>Sources retrouvées</h3><div id="sources"></div></section><section class="card" id="physique-resultante">
 <style>
 #physique-resultante .lesson-tag{display:inline-block;background:#e8f2ff;color:#174a75;padding:5px 10px;border-radius:20px;font-size:.82rem;font-weight:700}
 #physique-resultante h2,#physique-resultante h3{color:#123b63}
@@ -96,6 +94,7 @@ document.querySelectorAll('#physique-resultante .quiz button').forEach(button=>b
 }));
 </script>
 </section>
+</main>
 
 <script type="module">
 const subject=document.querySelector('#subject'),question=document.querySelector('#question'),send=document.querySelector('#send'),status=document.querySelector('#status');
