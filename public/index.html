@@ -19,6 +19,84 @@
 <p class="muted">Conseil : photographiez la page bien à plat, avec une bonne lumière. Vérifiez les nombres, signes et formules après l'OCR.</p>
 <button id="send">Rechercher et proposer une explication</button><div id="status" class="status" role="status"></div></section>
 <section id="result" class="card" hidden><h2>Réponse</h2><pre id="answer"></pre><h3>Sources retrouvées</h3><div id="sources"></div></section></main>
+
+<section class="card" id="physique-resultante">
+<style>
+#physique-resultante .lesson-tag{display:inline-block;background:#e8f2ff;color:#174a75;padding:5px 10px;border-radius:20px;font-size:.82rem;font-weight:700}
+#physique-resultante h2,#physique-resultante h3{color:#123b63}
+#physique-resultante .answer{background:#f2f8f6;border-left:4px solid #16805f;padding:12px 15px;border-radius:8px;margin:12px 0}
+#physique-resultante .formula{background:#edf3fa;border-radius:10px;padding:14px;text-align:center;font-size:1.15rem;font-weight:750}
+#physique-resultante details{border:1px solid #dce6ef;border-radius:10px;padding:12px;margin:10px 0}
+#physique-resultante summary{cursor:pointer;font-weight:700;color:#174a75}
+#physique-resultante .quiz button{margin:6px 0;text-align:left;background:#edf3fa;color:#172b3a}
+#physique-resultante .quiz button:hover{background:#dceafa}
+#physique-resultante .feedback{font-weight:650;margin:6px 0 14px}
+</style>
+<span class="lesson-tag">PHYSIQUE-CHIMIE · 9e année</span>
+<h2>Chapitre 9 — Résultante des forces</h2>
+<p><strong>Activité 2 : Comment déterminer la résultante des forces de même direction ?</strong></p>
+<p>Dans cette activité, on suspend une masse puis deux masses à un dynamomètre. On compare les forces mesurées lorsque chaque masse agit seule et lorsque les deux agissent ensemble.</p>
+<details open>
+<summary>1. J’EXPLOITE — Réponses aux questions du manuel</summary>
+<h3>Question 1. Quelle est la direction et le sens de chacune des forces F₁, F₂ et F₃ ?</h3>
+<div class="answer"><strong>Réponse :</strong> Les trois forces ont la même direction : la direction verticale. Elles ont également le même sens : vers le bas, car les masses suspendues tirent le dynamomètre vers le bas sous l’effet de leur poids.</div>
+<h3>Question 2. Compare les valeurs F₁, F₂ et F₃. Quelle relation peux-tu trouver ?</h3>
+<div class="answer"><strong>Réponse :</strong> La force F₃, exercée par les deux masses accrochées ensemble, est égale à la somme des forces F₁ et F₂ exercées séparément. On obtient donc : <strong>F₃ = F₁ + F₂</strong>.</div>
+<p class="muted">Les valeurs exactes doivent être relevées sur le dynamomètre de l’application ou de l’expérience. Elles ne sont pas suffisamment lisibles sur les photographies pour être affirmées ici.</p>
+</details>
+<details open>
+<summary>2. J’EXPLIQUE — Comprendre l’expérience pas à pas</summary>
+<h3>Étape A — Une seule masse</h3>
+<p>On accroche la masse m₁ au point A. Le dynamomètre mesure la force exercée par cette masse : on la note <strong>F₁</strong>.</p>
+<h3>Étape B — La deuxième masse seule</h3>
+<p>On enlève m₁ et on accroche m₂. Le dynamomètre mesure la force exercée par m₂ : on la note <strong>F₂</strong>.</p>
+<h3>Étape C — Les deux masses ensemble</h3>
+<p>On accroche m₁ et m₂ en même temps. Le dynamomètre mesure la force totale exercée : on la note <strong>F₃</strong>.</p>
+<p>Comme les deux forces sont verticales et orientées vers le bas, elles s’ajoutent. Le dynamomètre indique donc une valeur plus grande correspondant à leur somme.</p>
+<div class="formula">F₃ = F₁ + F₂</div>
+<h3>Exemple pour comprendre</h3>
+<p>Si une première force vaut 1 N et une deuxième force vaut 2 N, alors la résultante vaut :</p>
+<div class="formula">F₃ = 1 + 2 = 3 N</div>
+<p class="muted">Cet exemple illustre la règle ; il ne remplace pas les mesures à relever sur les documents de l’expérience.</p>
+</details>
+<details open>
+<summary>3. JE CONCLUS — La règle à retenir</summary>
+<div class="answer"><strong>Lorsque plusieurs forces ont la même direction et le même sens, la valeur de leur résultante est égale à la somme des valeurs de ces forces.</strong></div>
+<p>Pour deux forces de même direction et de même sens :</p>
+<div class="formula">R = F₁ + F₂</div>
+<p><strong>Attention :</strong> cette règle concerne des forces de même direction et de même sens. Si deux forces sont de même direction mais de sens opposés, on ne les additionne pas de cette façon : on calcule la différence de leurs valeurs et la résultante a le sens de la force la plus grande.</p>
+</details>
+<div class="quiz">
+<h3>4. Je vérifie que j’ai compris</h3>
+<p><strong>1. Quelle est la direction des forces F₁, F₂ et F₃ dans cette expérience ?</strong></p>
+<button type="button" data-correct="false" data-feedback="Essaie encore : observe l’orientation du fil et des masses suspendues.">Horizontale</button>
+<button type="button" data-correct="true" data-feedback="Bonne réponse ! Les forces sont verticales.">Verticale</button>
+<button type="button" data-correct="false" data-feedback="Essaie encore : les masses sont suspendues verticalement.">Oblique</button>
+<p class="feedback" aria-live="polite"></p>
+<p><strong>2. Les deux forces exercées par les masses ont-elles le même sens ?</strong></p>
+<button type="button" data-correct="true" data-feedback="Exact ! Elles sont toutes les deux orientées vers le bas.">Oui, vers le bas</button>
+<button type="button" data-correct="false" data-feedback="Non. Dans cette expérience, les deux masses tirent vers le bas.">Non, elles sont opposées</button>
+<p class="feedback" aria-live="polite"></p>
+<p><strong>3. Si F₁ = 4 N et F₂ = 3 N, quelle est la résultante F₃ ?</strong></p>
+<button type="button" data-correct="false" data-feedback="Pas tout à fait. Il faut additionner les deux forces.">1 N</button>
+<button type="button" data-correct="true" data-feedback="Bravo ! F₃ = 4 + 3 = 7 N.">7 N</button>
+<button type="button" data-correct="false" data-feedback="Reprends la formule : F₃ = F₁ + F₂.">12 N</button>
+<p class="feedback" aria-live="polite"></p>
+</div>
+<script>
+document.querySelectorAll('#physique-resultante .quiz button').forEach(button=>button.addEventListener('click',()=>{
+ const group=button.parentElement;
+ const feedback=button.parentElement.querySelectorAll('.feedback');
+ const question=button.previousElementSibling;
+ let target=button.nextElementSibling;
+ while(target && !target.classList.contains('feedback')) target=target.nextElementSibling;
+ if(!target) target=button.parentElement.querySelector('.feedback');
+ target.textContent=button.dataset.feedback;
+ target.style.color=button.dataset.correct==='true'?'#13734f':'#a12626';
+}));
+</script>
+</section>
+
 <script type="module">
 const subject=document.querySelector('#subject'),question=document.querySelector('#question'),send=document.querySelector('#send'),status=document.querySelector('#status');
 const camera=document.querySelector('#camera'),gallery=document.querySelector('#gallery'),preview=document.querySelector('#preview'),ocrButton=document.querySelector('#ocr'),ocrStatus=document.querySelector('#ocrstatus'),progress=document.querySelector('#progress'),progressbar=document.querySelector('#progressbar');
