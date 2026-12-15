@@ -9,16 +9,17 @@
 
 ChatGPT exige une authentification OAuth 2.1 conforme pour un serveur MCP protégé. Les exigences OpenAI comprennent la découverte des métadonnées du serveur de ressources protégé, un serveur d'autorisation, Authorization Code avec PKCE S256, la propagation du paramètre `resource`, une audience de jeton correspondant au serveur MCP, la validation de signature/issuer/audience/expiration/scopes, ainsi que l'identification du client CIMD ou DCR. Référence : https://developers.openai.com/plugins/build/auth
 
-## Évaluation du candidat Supabase Auth
+## Fournisseur candidat privilégié — Auth0
 
-Supabase Auth documente OAuth 2.1/OIDC pour MCP, avec PKCE, découverte, JWKS et DCR. Cependant, une vérification complémentaire de sa prise en charge du paramètre RFC 8707 `resource` révèle un blocage de compatibilité potentiel : une issue Supabase Auth publique décrit que le serveur OAuth ignore actuellement ce paramètre et émet des tokens avec une audience générique `authenticated`, ce qui ne permet pas de lier le token à l'URL de ressource MCP comme l'exige une validation stricte ChatGPT.
+Auth0 paraît être une piste plus pertinente que Supabase Auth pour ce serveur MCP : sa documentation indique que le profil de compatibilité du paramètre RFC 8707 `resource` permet de traiter l'indicateur de ressource comme audience API. Auth0 documente également CIMD, OAuth Authorization Code + PKCE, et les éléments requis pour protéger un MCP. L'offre Free officielle affiche un coût de 0 USD/mois avec jusqu'à 25 000 utilisateurs actifs mensuels (certaines fonctions, par exemple domaine personnalisé, peuvent demander vérification de carte).
 
-Sources :
-- Documentation Supabase MCP Auth : https://supabase.com/docs/guides/auth/oauth-server/mcp-authentication
-- Issue Supabase Auth sur Resource Indicators : https://github.com/supabase/auth/issues/2610
-- Exigences OpenAI : https://developers.openai.com/plugins/build/auth
+Références :
+- Exigence OpenAI sur `resource`/audience et PKCE : https://developers.openai.com/plugins/build/auth
+- Auth0 MCP + CIMD : https://auth0.com/blog/registering-mcp-clients-with-cimd-in-auth0/
+- Auth0 Resource Parameter Compatibility Profile : https://support.auth0.com/center/s/article/mcp-audience-error-with-auth0
+- Tarification officielle Auth0 : https://auth0.com/fr/pricing
 
-**Conclusion:** Supabase Auth n'est pas retenu pour l'implémentation à ce stade. Il ne faut pas coder l'intégration ni affaiblir la validation d'audience afin de contourner cette incompatibilité. Il faut choisir un fournisseur OAuth établi qui accepte le paramètre `resource`, émet un jeton lié à l'audience MCP, prend en charge PKCE S256, la découverte OAuth et le renouvellement des jetons, et permet CIMD ou DCR conformément aux exigences ChatGPT.
+**Réserve:** Auth0 est retenu comme candidat de travail, pas encore connecté ni testé. La configuration doit être créée dans le tenant Auth0 (API Identifier correspondant à l'URI MCP, application/client, profil `resource`, scopes et redirect URI ChatGPT exacte). Il faudra confirmer le mécanisme de client registration adapté dans le panneau ChatGPT et valider le jeton émis avant d'intégrer le code. Supabase Auth reste écarté pour cette mise en œuvre tant que son émission d'audience resource-bound n'est pas confirmée.
 
 ## Architecture cible
 
