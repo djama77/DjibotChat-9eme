@@ -2,51 +2,54 @@
 
 ## État de préparation
 
-- Endpoint MCP de production : https://djibotchat-9eme-app.vercel.app/api/mcp
-- Transport MCP : Streamable HTTP stateless
-- Authentification actuellement déployée : secret statique MCP_API_TOKEN en Bearer
-- État : **non compatible OAuth ChatGPT en l'état**. Le secret statique ne remplace pas un serveur d'autorisation OAuth 2.1.
+- Endpoint MCP : https://djibotchat-9eme-app.vercel.app/api/mcp
+- Transport : MCP Streamable HTTP stateless
+- Authentification initiale : Bearer statique via `MCP_API_TOKEN`
+- Branche de travail : `feat/chatgpt-mcp-oauth-readiness`
+- PR : https://github.com/djama77/DjibotChat-9eme/pull/25
 
-ChatGPT exige une authentification OAuth 2.1 conforme pour un serveur MCP protégé. Les exigences OpenAI comprennent la découverte des métadonnées du serveur de ressources protégé, un serveur d'autorisation, Authorization Code avec PKCE S256, la propagation du paramètre `resource`, une audience de jeton correspondant au serveur MCP, la validation de signature/issuer/audience/expiration/scopes, ainsi que l'identification du client CIMD ou DCR. Référence : https://developers.openai.com/plugins/build/auth
+ChatGPT exige une authentification OAuth conforme pour un serveur MCP protégé : Protected Resource Metadata (RFC 9728), Authorization Code + PKCE S256, propagation de `resource`, audience adaptée, vérification du JWT et inscription client (CIMD ou DCR). Référence : https://developers.openai.com/plugins/build/auth
 
-## Fournisseur candidat privilégié — Auth0
+## Code ajouté dans cette PR (préliminaire)
 
-Auth0 paraît être une piste plus pertinente que Supabase Auth pour ce serveur MCP : sa documentation indique que le profil de compatibilité du paramètre RFC 8707 `resource` permet de traiter l'indicateur de ressource comme audience API. Auth0 documente également CIMD, OAuth Authorization Code + PKCE, et les éléments requis pour protéger un MCP. L'offre Free officielle affiche un coût de 0 USD/mois avec jusqu'à 25 000 utilisateurs actifs mensuels (certaines fonctions, par exemple domaine personnalisé, peuvent demander vérification de carte).
+- `vercel-app/lib/mcp-oauth.ts` : vérification access token RS256 via JWKS, claims issuer/audience/expiration/nbf et scope requis.
+- `vercel-app/app/.well-known/oauth-protected-resource/route.ts` : métadonnées RFC 9728.
+- `vercel-app/app/api/mcp/route.ts` : mode OAuth si les variables OAuth sont configurées; sinon le mode Bearer statique existant demeure.
+- Les outils documentaires MCP demeurent en lecture seule.
+
+**Ce code n'est pas encore validé par build/tests ni par un tenant Auth0 réel. Ne pas déployer en production ni fusionner avant validation.** Le code ne crée pas le serveur d'autorisation: Auth0 demeure responsable du login, consentement, PKCE et émission/renouvellement des tokens.
+
+## Configuration Vercel Preview requise
+
+Définir en tant que variables sensibles, sans les committer :
+
+- `MCP_PUBLIC_URL` : URI de ressource exacte, ex. `https://djibotchat-9eme-app.vercel.app/api/mcp`
+- `MCP_OAUTH_ISSUER` : issuer Auth0 exact (incluant le slash terminal s'il figure dans le claim `iss`)
+- `MCP_OAUTH_AUDIENCE` : identifiant API configuré chez Auth0, identique au claim `aud`
+- `MCP_OAUTH_REQUIRED_SCOPE` : scope attendu, par défaut `mcp:read`
+
+Le mode OAuth s'active seulement lorsque issuer et audience sont renseignés. En leur absence, l'endpoint utilise le mécanisme historique `MCP_API_TOKEN`. Il faut donc tester explicitement que Preview a bien les variables OAuth configurées pour éviter de confondre les deux modes.
+
+## Fournisseur candidat — Auth0
+
+Auth0 reste un candidat technique, pas un tenant créé ni connecté. La configuration doit confirmer le profil RFC 8707 resource/audience, les scopes, l’API Identifier, la compatibilité CIMD/DCR et la redirect URI ChatGPT exacte. Supabase Auth n'est pas retenu pour l'instant tant que la liaison de l'audience au paramètre resource n'est pas démontrée.
 
 Références :
-- Exigence OpenAI sur `resource`/audience et PKCE : https://developers.openai.com/plugins/build/auth
-- Auth0 MCP + CIMD : https://auth0.com/blog/registering-mcp-clients-with-cimd-in-auth0/
-- Auth0 Resource Parameter Compatibility Profile : https://support.auth0.com/center/s/article/mcp-audience-error-with-auth0
-- Tarification officielle Auth0 : https://auth0.com/fr/pricing
+- OpenAI OAuth MCP : https://developers.openai.com/plugins/build/auth
+- Auth0 CIMD : https://auth0.com/blog/registering-mcp-clients-with-cimd/
+- Auth0 Resource Parameter Compatibility : https://support.auth0.com/center/s/article/mcp-audience-error-with-auth0
+- Auth0 pricing : https://auth0.com/fr/pricing
 
-**Réserve:** Auth0 est retenu comme candidat de travail, pas encore connecté ni testé. La configuration doit être créée dans le tenant Auth0 (API Identifier correspondant à l'URI MCP, application/client, profil `resource`, scopes et redirect URI ChatGPT exacte). Il faudra confirmer le mécanisme de client registration adapté dans le panneau ChatGPT et valider le jeton émis avant d'intégrer le code. Supabase Auth reste écarté pour cette mise en œuvre tant que son émission d'audience resource-bound n'est pas confirmée.
+## Tests bloquants avant fusion
 
-## Architecture cible
+- `npm run lint` et `npm test` dans `vercel-app`, puis `npm run build`.
+- Tests JWT: signature valide/invalid, issuer erroné, audience erronée, token expiré, scope absent, kid inconnu.
+- GET sur `/.well-known/oauth-protected-resource` doit exposer les métadonnées configurées.
+- 401 doit inclure `WWW-Authenticate` avec `resource_metadata`.
+- MCP Inspector: initialize, tools/list, tools/call; appels non authentifiés refusés.
+- Test Preview avec Auth0 réel puis essai de connexion depuis ChatGPT web et espace éligible.
+- Aucun déploiement production ni fusion automatique avant ces vérifications.
 
-1. **Serveur d'autorisation (IdP)** : fournisseur OAuth compatible, à sélectionner et configurer.
-2. **Serveur MCP DjibotChat** : valide chaque access token selon les clés JWKS et les claims de l'IdP, l'audience exacte du serveur, la date d'expiration et les scopes requis.
-3. **Découverte MCP** : publier les métadonnées RFC 9728 du serveur de ressources protégées (/.well-known/oauth-protected-resource) et fournir le challenge WWW-Authenticate sur les réponses 401.
-4. **Flux client ChatGPT** : Authorization Code + PKCE S256, propagation du paramètre resource, redirect URI ChatGPT autorisée à l'identique, et renouvellement par refresh token.
-5. **Outils** : garder search_cripen_documents et list_cripen_resources strictement en lecture seule et déclarer leurs annotations MCP de sécurité.
+## Limite ChatGPT
 
-## Pré-requis bloquant
-
-Le code OAuth ne doit pas être bricolé avec un token statique ni un faux endpoint d'autorisation. Avant l'implémentation, il faut choisir/configurer le fournisseur et obtenir son issuer URL, ses discovery metadata, son JWKS, ses paramètres client, les scopes et le mécanisme de refresh/offline access. La compatibilité de l'audience et du paramètre `resource` doit être démontrée par les tests du fournisseur.
-
-Aucune clé, valeur de secret, token, client secret ou donnée de connexion ne doit être committée dans Git. Les valeurs d'environnement doivent être stockées dans Vercel comme variables sensibles.
-
-## Validation attendue avant fusion
-
-- Tests automatisés des métadonnées OAuth et des validations token (token valide, issuer/audience erronés, expiré, scope manquant, signature invalide).
-- Vérification MCP Inspector des méthodes initialize, tools/list, tools/call.
-- Tests Preview avec l'IdP configuré et tests de connexion ChatGPT via l'interface web, si l'espace de travail/plan permet les MCP personnalisés.
-- Confirmer que les requêtes sans authentification ne peuvent pas exécuter les outils.
-- Déploiement Preview puis PR; pas de modification directe de main.
-
-## Disponibilité ChatGPT
-
-La documentation OpenAI précise que les connexions MCP personnalisées ChatGPT sont proposées sur le web pour les offres Business et Enterprise/Edu, selon les permissions de l'espace de travail. Le test/ajout ne peut donc pas être garanti pour un compte Free ou un espace de travail sans autorisations adéquates.
-
-Références:
-- https://developers.openai.com/plugins/build/auth
-- https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
+L’ajout des serveurs MCP personnalisés dépend de l’offre ChatGPT et des autorisations de l’espace de travail. Référence : https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
