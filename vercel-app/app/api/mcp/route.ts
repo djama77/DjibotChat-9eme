@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { MCP_PROTOCOL_VERSION, MCP_SERVER_INFO, MCP_TOOLS, executeMcpTool } from "../../../lib/mcp-server.ts";
+import { verifyMcpAccessToken } from "../../../lib/mcp-oauth.ts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -19,18 +20,34 @@ export async function GET() {
     version: MCP_SERVER_INFO.version,
     transport: "MCP Streamable HTTP (stateless JSON responses)",
     endpoint: "/api/mcp",
-    authentication: "Bearer token required",
+    authentication: process.env.MCP_OAUTH_ISSUER ? "OAuth 2.0 access token" : "Bearer token required",
     protocolVersion: MCP_PROTOCOL_VERSION
   }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
-  const expectedToken = process.env.MCP_API_TOKEN?.trim();
-  if (!expectedToken) return NextResponse.json({ error: "MCP_API_TOKEN is not configured." }, { status: 503 });
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
-  if (!token || token.length !== expectedToken.length || !timingSafeEqual(token, expectedToken)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const oauthConfigured = Boolean(process.env.MCP_OAUTH_ISSUER?.trim() && process.env.MCP_OAUTH_AUDIENCE?.trim());
+
+  if (oauthConfigured) {
+    const valid = await verifyMcpAccessToken(token);
+    if (!valid) {
+      const metadataUrl = new URL("/.well-known/oauth-protected-resource", request.url).toString();
+      return NextResponse.json({ error: "Unauthorized" }, {
+        status: 401,
+        headers: {
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": `Bearer resource_metadata="${metadataUrl}", scope="${process.env.MCP_OAUTH_REQUIRED_SCOPE?.trim() || "mcp:read"}"`
+        }
+      });
+    }
+  } else {
+    const expectedToken = process.env.MCP_API_TOKEN?.trim();
+    if (!expectedToken) return NextResponse.json({ error: "MCP_API_TOKEN is not configured." }, { status: 503 });
+    if (!token || token.length !== expectedToken.length || !timingSafeEqual(token, expectedToken)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
   }
 
   let rpc: RpcRequest;
